@@ -675,7 +675,10 @@ i.premium:not(.mine){background:#793bb9;color:white;border-color:#642da0}
 #geoInfo{margin-top:5px;padding:10px;max-width:295px;max-height:20dvh;overflow:auto}#geoInfo:empty{display:none}
 #geoInfo button{float:right;box-shadow:none;padding:0 5px;min-height:25px}#geoInfo input{width:100%;margin:5px 0}
 @media(max-width:380px){#filters{gap:4px}#filters button{font-size:11px}}
-</style><aside><header><small>ВЬЕТНАМ　 /　 39 ОТМЕТОК</small><button style="float:right" id=all>Все точки</button><h1>Хошимин</h1><nav><input id=q placeholder="Найти место" aria-label="Поиск"><select id=cat aria-label="Категория"><option value="">Все категории</option></select></nav><div id=filters><button onclick="filterBy('Шопинг')">Покупки</button><button onclick="filterBy('Дизайнеры и ателье')">Дизайнеры</button><button onclick="filterBy('Хиты')">Мастхэв</button><button onclick="filterBy('Мои')">Избранное</button></div></header><div id=panel></div></aside><div id=map><div id=geoBox><button id=geo>◎ Где я</button><div id=geoInfo role=status></div></div></div><script>/* @preserve
+body.mapOnly aside{display:none}
+#geoBox #expandMap{margin-left:7px;background:#10493f;color:white;min-height:44px;padding:9px 12px}
+#geoBox #expandMap:focus-visible{outline:3px solid #ffcf79}
+</style><aside id=places><header><small>ВЬЕТНАМ　 /　 39 ОТМЕТОК</small><button style="float:right" id=all>Все точки</button><h1>Хошимин</h1><nav><input id=q placeholder="Найти место" aria-label="Поиск"><select id=cat aria-label="Категория"><option value="">Все категории</option></select></nav><div id=filters><button onclick="filterBy('Шопинг')">Покупки</button><button onclick="filterBy('Дизайнеры и ателье')">Дизайнеры</button><button onclick="filterBy('Хиты')">Мастхэв</button><button onclick="filterBy('Мои')">Избранное</button></div></header><div id=panel></div></aside><div id=map><div id=geoBox><button id=geo>◎ Где я</button><button id=expandMap aria-controls="places" aria-expanded="true">⛶ На весь экран</button><div id=geoInfo role=status></div></div></div><script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
  */
@@ -688,7 +691,20 @@ cat.add(new Option('Мастхэв','Хиты'));cat.add(new Option('Избра�
 const hits={11:'Спуститесь в бункер и пройдите по комнатам связи под дворцом.',15:'Можно пройти участок настоящего подземного маршрута. Тесные ходы подходят не всем.',21:'Чередуйте аттракционы и водные горки с прогулкой среди гигантских скульптур.',29:'На мастер-классе вы сами приготовите три варианта вьетнамского кофе.'};
 let fav=new Set(),saved=true;try{fav=new Set(JSON.parse(localStorage.getItem('saigon-fav-v2')||'null')??JSON.parse(localStorage.getItem('saigon-fav')||'[]').filter(i=>![8,19,20,31,33].includes(i)))}catch{saved=false}
 function filterBy(v){q.value='';cat.value=cat.value===v?'':v;list(true)}
-function layout(open){document.body.classList.toggle('detail',open);m.invalidateSize({animate:false})}
+const expandMap=document.getElementById('expandMap');
+let savedScroll=0;
+function mapOnly(on){
+ if(on) savedScroll=panel.scrollTop;
+ document.body.classList.toggle('mapOnly',on);
+ expandMap.setAttribute('aria-expanded',String(!on));
+ expandMap.textContent=on?(selected<0?'☰ К списку':'☰ К карточке'):'⛶ На весь экран';
+ if(!on) panel.scrollTop=savedScroll;
+ m.invalidateSize({animate:false});
+ labels();
+}
+expandMap.onclick=()=>mapOnly(!document.body.classList.contains('mapOnly'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mapOnly'))mapOnly(false)});
+function layout(open){if(document.body.classList.contains('mapOnly'))mapOnly(false);document.body.classList.toggle('detail',open);m.invalidateSize({animate:false})}
 const m=L.map('map',{zoomControl:false}).setView([10.775,106.697],14);
 L.control.zoom({position:'topright'}).addTo(m);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://osm.org/copyright">OpenStreetMap</a>'}).addTo(m);
