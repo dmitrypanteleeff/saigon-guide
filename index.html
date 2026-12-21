@@ -678,10 +678,10 @@ i.premium:not(.mine){background:#793bb9;color:white;border-color:#642da0}
 body.mapOnly aside{display:none}
 #geoBox #expandMap{margin-left:7px;background:#10493f;color:white;min-height:44px;padding:9px 12px}
 #geoBox #expandMap:focus-visible{outline:3px solid #ffcf79}
-#layerBox{position:absolute;right:10px;top:91px;z-index:999;background:#fff;border-radius:10px;box-shadow:0 2px 9px #102f3140;color:#10493f;display:flex;align-items:center;padding-left:9px}
+#layerBox{position:relative;margin:0 10px 7px 0;background:#fff;border-radius:10px;box-shadow:0 2px 9px #102f3140;color:#10493f;display:flex;align-items:center;padding-left:9px}
 #layerBox select{background:white;color:inherit;width:auto;font:600 16px system-ui;height:44px;padding:0 4px;cursor:pointer}
 #map .leaflet-control-attribution{max-width:min(90vw,540px);white-space:normal;line-height:1.2}
-@media(max-height:500px){#layerBox{top:62px;right:60px}}
+
 </style><aside id=places><header><small>ВЬЕТНАМ　 /　 39 ОТМЕТОК</small><button style="float:right" id=all>Все точки</button><h1>Хошимин</h1><nav><input id=q placeholder="Найти место" aria-label="Поиск"><select id=cat aria-label="Категория"><option value="">Все категории</option></select></nav><div id=filters><button onclick="filterBy('Шопинг')">Покупки</button><button onclick="filterBy('Дизайнеры и ателье')">Дизайнеры</button><button onclick="filterBy('Хиты')">Мастхэв</button><button onclick="filterBy('Мои')">Избранное</button></div></header><div id=panel></div></aside><div id=map><label id=layerBox><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg><select id=basemap aria-label="Слой карты"><option value="street">Карта</option><option value="sat">Спутник</option><option value="hybrid">Гибрид</option></select></label><div id=geoBox><button id=geo>◎ Где я</button><button id=expandMap aria-controls="places" aria-expanded="true">⛶ На весь экран</button><div id=geoInfo role=status></div></div></div><script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -713,6 +713,8 @@ const m=L.map('map',{zoomControl:false}).setView([10.775,106.697],14);
 L.control.zoom({position:'topright'}).addTo(m);
 const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://osm.org/copyright">OpenStreetMap</a>'});
 const picker=document.getElementById('basemap');
+picker.parentElement.classList.add('leaflet-control');
+m.attributionControl.getContainer().before(picker.parentElement);
 L.DomEvent.disableClickPropagation(picker.parentElement);
 L.DomEvent.disableScrollPropagation(picker.parentElement);
 const esri=(service,credit,zIndex)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+service+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,zIndex,attribution:credit});
