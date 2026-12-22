@@ -682,7 +682,13 @@ body.mapOnly aside{display:none}
 #layerBox select{background:white;color:inherit;width:auto;font:600 16px system-ui;height:44px;padding:0 4px;cursor:pointer}
 #map .leaflet-control-attribution{max-width:min(90vw,540px);white-space:normal;line-height:1.2}
 
-</style><aside id=places><header><small>ВЬЕТНАМ　 /　 30 ОТМЕТОК</small><button style="float:right" id=all>Все точки</button><h1>Фукуок</h1><nav><input id=q placeholder="Найти место" aria-label="Поиск"><select id=cat aria-label="Категория"><option value="">Все категории</option></select></nav><div id=filters><button onclick="filterBy('Шопинг')">Покупки</button><button onclick="filterBy('Пляжи')">Пляжи</button><button onclick="filterBy('Хиты')">Мастхэв</button><button onclick="filterBy('Мои')">Избранное</button></div></header><div id=panel></div></aside><div id=map><label id=layerBox><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg><select id=basemap aria-label="Слой карты"><option value="street">Карта</option><option value="sat">Спутник</option><option value="hybrid">Гибрид</option></select></label><div id=geoBox><button id=geo>◎ Где я</button><button id=expandMap aria-controls="places" aria-expanded="true">⛶ На весь экран</button><div id=geoInfo role=status></div></div></div><script>/* @preserve
+header h1{display:flex;align-items:center;gap:12px}
+.destinationLink{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;border-radius:9px;color:white;background:#ffffff21;font:600 15px system-ui;text-decoration:none;white-space:nowrap}
+.destinationLink:focus-visible{outline:3px solid #ffcf79}
+#map .destinationLink{display:none;background:#10493f;color:white;min-height:44px;box-shadow:0 2px 9px #102f3140}
+.mapOnly #map .destinationLink{display:flex}
+@media(max-width:700px),(max-height:500px){.detail #map .destinationLink{display:flex}header h1{gap:7px}.destinationLink{font-size:14px;padding:0 8px}header #all{min-height:36px}}
+</style><aside id=places><header><small>ВЬЕТНАМ　 /　 30 ОТМЕТОК</small><button style="float:right" id=all>Все точки</button><h1>Фукуок <a class="destinationLink" href="../">⇄ Хошимин</a></h1><nav><input id=q placeholder="Найти место" aria-label="Поиск"><select id=cat aria-label="Категория"><option value="">Все категории</option></select></nav><div id=filters><button onclick="filterBy('Шопинг')">Покупки</button><button onclick="filterBy('Пляжи')">Пляжи</button><button onclick="filterBy('Хиты')">Мастхэв</button><button onclick="filterBy('Мои')">Избранное</button></div></header><div id=panel></div></aside><div id=map><label id=layerBox><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg><select id=basemap aria-label="Слой карты"><option value="street">Карта</option><option value="sat">Спутник</option><option value="hybrid">Гибрид</option></select></label><div id=geoBox><button id=geo>◎ Где я</button><button id=expandMap aria-controls="places" aria-expanded="true">⛶ На весь экран</button><div id=geoInfo role=status></div></div></div><script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
  */
@@ -714,7 +720,20 @@ L.control.zoom({position:'topright'}).addTo(m);
 const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://osm.org/copyright">OpenStreetMap</a>'});
 const picker=document.getElementById('basemap');
 picker.parentElement.classList.add('leaflet-control');
+const destination=document.querySelector('.destinationLink');
+const mapDestination=destination.cloneNode(true);
+mapDestination.classList.add('leaflet-control');
+mapDestination.style.marginRight='auto';
+mapDestination.style.marginLeft='10px';
+mapDestination.style.marginBottom='7px';
+mapDestination.style.cssFloat='left';
+mapDestination.style.clear='none';
+mapDestination.onclick=()=>{mapDestination.href=destination.href+(document.body.classList.contains('mapOnly')?'#map':'')};
+L.DomEvent.disableClickPropagation(mapDestination);
 m.attributionControl.getContainer().before(picker.parentElement);
+picker.parentElement.after(mapDestination);
+picker.parentElement.parentElement.style.width='100%';
+picker.parentElement.parentElement.style.pointerEvents='none';
 L.DomEvent.disableClickPropagation(picker.parentElement);
 L.DomEvent.disableScrollPropagation(picker.parentElement);
 const esri=(service,credit,zIndex)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+service+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,zIndex,attribution:credit});
@@ -781,4 +800,5 @@ geo.disabled=true;geo.textContent='Определяю…';info.replaceChildren()
 m.on('locationfound',e=>pinpoint(e.latlng,e.accuracy));
 m.on('locationerror',e=>manual(e.code===1?'Разрешите браузеру доступ к геопозиции. Для локального файла может потребоваться HTTPS.':'Не удалось определить позицию. Проверьте GPS и повторите попытку.'));
 q.oninput=cat.onchange=()=>list(true);document.querySelector('#all').onclick=()=>{q.value=cat.value='';list(true)};list(true)
+if(location.hash==='#map')mapOnly(true);
 </script></html>
